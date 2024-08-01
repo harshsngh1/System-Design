@@ -33,10 +33,9 @@ type DisplayBoard struct {
 }
 
 type Gate struct {
-	GateId       int
-	Attendent    *ParkingAttendent
-	Entry        bool
-	TicketIssued bool
+	GateId    int
+	Attendent *ParkingAttendent
+	Entry     bool
 }
 
 type ParkingAttendent struct {
@@ -49,21 +48,23 @@ type ParkingTicket struct {
 	FloorId   int
 	SpotId    int
 	EntryTime time.Time
-	ExitTime  *time.Time
+	ExitTime  *time.Time // as this will be used/updated so we are making it as pointer
 	Amount    float64
 }
 
 type ParkingLot struct {
-	Floor         []Floor
-	Gate          []Gate
-	Tickets       []*ParkingTicket
+	Floor   []Floor
+	Gate    []Gate
+	Tickets []*ParkingTicket //changes will be made in Parking ticket and values will be added so it is pointer
+	// Tickets map[int]*ParkingTicket improvement for using hashmap to improve deletion
 	TicketCounter int
+	// Mutex         sync.Mutex implementing concurrancy
 }
 
 func NewParkingLot(numFloor, parkingSpots, numGates int) *ParkingLot {
 	floors := make([]Floor, numFloor)
 	for i := 0; i < numFloor; i++ {
-		spots := make([]*ParkingSpot, parkingSpots)
+		spots := make([]*ParkingSpot, parkingSpots) // as it is used and frequent changes are made in parking spot
 		for j := 0; j < parkingSpots; j++ {
 			spots[j] = &ParkingSpot{SpotId: j + 1, Isoccupied: false, Vehicle: nil}
 		}
@@ -75,10 +76,13 @@ func NewParkingLot(numFloor, parkingSpots, numGates int) *ParkingLot {
 		gates[i] = Gate{GateId: i + 1, Attendent: &ParkingAttendent{Name: fmt.Sprintf("Attendant  %d", i+1)}, Entry: (i%2 == 0)}
 	}
 
-	return &ParkingLot{Floor: floors, Gate: gates, Tickets: []*ParkingTicket{}, TicketCounter: 0}
+	return &ParkingLot{Floor: floors, Gate: gates, Tickets: []*ParkingTicket{}, TicketCounter: 0} //same as above
+	// return &ParkingLot{Floor: floors, Gate: gates, Tickets: make(map[int]*ParkingTicket), TicketCounter: 0} ->enhancement
 }
 
 func (p *ParkingLot) ParkVehicle(floorId, spotId int, vehicle *Vehicle) (*ParkingTicket, error) {
+	//p.Mutex.Lock()
+	// defer p.Mutex.Unlock()  -> concurrancy
 	if floorId <= 0 || floorId > len(p.Floor) {
 		return nil, fmt.Errorf("invalid floorId")
 	}
@@ -101,11 +105,14 @@ func (p *ParkingLot) ParkVehicle(floorId, spotId int, vehicle *Vehicle) (*Parkin
 		EntryTime: time.Now(),
 	}
 	p.Tickets = append(p.Tickets, ticket)
+	// p.Tickets[ticket.TicketId] = ticket ->enhancement
 	p.TicketCounter++
 	return ticket, nil
 }
 
 func (p *ParkingLot) RemoveVehicle(floorID, spotID int, ticketID int) error {
+	// p.Mutex.Lock()
+	// defer p.Mutex.Unlock() -> concurrancy
 	if floorID <= 0 || floorID > len(p.Floor) {
 		return fmt.Errorf("invalid floor ID")
 	}
@@ -133,12 +140,36 @@ func (p *ParkingLot) RemoveVehicle(floorID, spotID int, ticketID int) error {
 	return nil
 }
 
+// If using hashmap enhancememnt
+// func (p *ParkingLot) RemoveVehicle(ticketID int) error {
+//     ticket, exists := p.Tickets[ticketID]
+//     if !exists {
+//         return fmt.Errorf("invalid ticket ID")
+//     }
+
+//     floor := &p.Floors[ticket.FloorID-1]
+//     spot := floor.Spots[ticket.SpotID-1]
+
+//     if !spot.IsOccupied {
+//         return fmt.Errorf("spot is already empty")
+//     }
+
+//     spot.IsOccupied = false
+//     spot.Vehicle = nil
+//     floor.DisplayBoard.VacantSpots++
+
+//     exitTime := time.Now()
+//     ticket.ExitTime = &exitTime
+//     duration := exitTime.Sub(ticket.EntryTime).Hours()
+//     ticket.PaidAmount = duration * 10.0 // Assuming $10/hour rate
+
+//     delete(p.Tickets, ticketID)
+
+//     return nil
+// }
+
 func (g *Gate) GenerateTicket() bool {
-	if g.Entry {
-		g.TicketIssued = true
-		return true
-	}
-	return false
+	return g.Entry
 }
 
 func (g *Gate) ProcessPayment(ticket *ParkingTicket) float64 {
@@ -190,4 +221,4 @@ func main() {
 	fmt.Printf("Payment due: $%.2f\n", payment)
 }
 
-// we can use a hashmap to improve the deletion
+// we can use a hashmap to improve the addition and deletion of ticket
