@@ -28,6 +28,15 @@ func getInstance() *single {
 	return singleInstance
 }
 
+// Above code ensures that only one instance of the single struct is created. Some point worth noting.
+
+// There is a check at the start for nil singleInstance. This is to prevent the expensive lock operations every time
+// getinstance() method is called. If this check fails then it means that singleInstance is already created
+// The singleInstance is created inside the lock.
+// There is another check for nil singleIinstance after the lock is acquired. This is to make sure that if
+// more than one goroutine bypass the first check then only one goroutine is able to create the singleton instance
+// otherwise each of the goroutine will create its own instance of the single struct.
+
 func main() {
 	for i := 0; i < 100; i++ {
 		go getInstance()

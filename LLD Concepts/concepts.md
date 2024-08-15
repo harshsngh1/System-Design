@@ -3,29 +3,89 @@
 ## Design Patterns in Golang
 
 Design patterns are reusable solutions to common problems that arise during software design. They provide a proven development paradigm that can be applied to a wide range of situations.
+- `Creational patterns` provide object creation mechanisms that increase flexibility and reuse of existing code.
+- `Structural patterns` explain how to assemble objects and classes into larger structures, while keeping these structures flexible and efficient.
+- `Behavioral patterns` take care of effective communication and the assignment of responsibilities between objects.
 
 ### Creational Design Patterns
 
-Creational design patterns are focused on how objects are created. They abstract the instantiation process and make a system independent of how its objects are created, composed, and represented. 
-- Singleton: Ensures that a class has only one instance and provides a global point of access to it.
-- Factory Method: Defines an interface for creating an object, but lets subclasses alter the type of objects that will be created.
-- Abstract Factory: Provides an interface for creating families of related or dependent objects without specifying their concrete classes.
-- Builder: Separates the construction of a complex object from its representation so that the same construction process can create different representations.
-- Prototype: Specifies the kinds of objects to create using a prototypical instance, and creates new objects by copying this prototype.
-
-## Singleton Design Pattern
-This pattern is used when only a single instance of the struct should exist. This single instance is called a singleton object. Some of the cases where the singleton object is applicable:
-- DB instance – we only want to create only one instance of DB object and that instance will be used throughout the application. 
-- Logger instance – again only one instance of the logger should be created and it should be used throughout the application.
-- Configuration instance – we only want to create one instance of the configuration object and that instance will be
-used throughout the application.
+Creational design patterns provide various object creation mechanisms, which increase flexibility and reuse of existing code.
+- `Factory Method` : Factory Method is a creational design pattern that provides an interface for creating objects in a superclass, but allows subclasses to alter the type of objects that will be created.
+- `Abstract Factory` : Abstract Factory is a creational design pattern that lets you produce families of related objects without specifying their concrete classes.
+- `Builder` : Builder is a creational design pattern that lets you construct complex objects step by step. The pattern allows you to produce different types and representations of an object using the same construction code.
+- `Prototype` : Prototype is a creational design pattern that lets you copy existing objects without making your code dependent on their classes.
+- `Singleton` : Singleton is a creational design pattern that lets you ensure that a class has only one instance, while providing a global access point to this instance.
 
 ### Factory Design Pattern
-Factory design pattern is a creational design pattern and it is also one of the most commonly used pattern. This pattern provides a way to hide the creation logic of the instances being created.
-- It provides a global point of access to the objects.
-- It provides a way to encapsulate the creation logic of the objects.
-- It provides a way to decouple the client code from the creation logic of the objects.
-- It provides a way to create objects without exposing the underlying logic to the client code.
-- It provides a way to create objects that have complex initializations.
-The client only interacts with a factory struct and tells the kind of instances that needs to be created. The factory class interacts with the corresponding concrete structs and returns the correct instance back.
-https://golangbyexample.com/golang-factory-design-pattern/
+Factory Pattern ka use karke hum object creation ko encapsulate kar sakte hain, jisse hume sirf ek hi jagah pe changes karne padenge jab hum naye transportation methods add karenge.
+> Factory Pattern kaise kaam karega?
+1. `Interface Banayein`: Pehle ek common interface ya abstract class banayein jo saare transportation types ke liye common hoga. Is example mein, hum Transport naam ka interface banate hain.
+```
+type Transport interface {
+	Deliver()
+}
+```
+2. `Concrete Classes Banayein`: Phir aap Truck aur Ship jaisi classes ko banate hain jo Transport interface ko implement karengi.
+```
+type Truck struct{}
+
+func (t Truck) Deliver() {
+	fmt.Println("Delivering by land in a truck.")
+}
+
+type Ship struct{}
+
+func (s Ship) Deliver() {
+	fmt.Println("Delivering by sea in a ship.")
+}
+```
+3. `Factory Class Banayein`: Ek factory class banate hain jo transport objects create karne ki responsibility leti hai. Is class ke through aap specific transport ka object create kar sakte hain, bina code ko repeat kiye.
+```
+package main
+
+import "fmt"
+
+// Step 1: Transport interface define karte hain
+type Transport interface {
+	Deliver()
+}
+
+// Step 2: Truck class banate hain jo Transport interface ko implement karti hai
+type Truck struct{}
+
+func (t Truck) Deliver() {
+	fmt.Println("Delivering by land in a truck.")
+}
+
+// Step 2: Ship class banate hain jo Transport interface ko implement karti hai
+type Ship struct{}
+
+func (s Ship) Deliver() {
+	fmt.Println("Delivering by sea in a ship.")
+}
+
+// Step 3: TransportFactory class banate hain jo Transport object create karti hai
+type TransportFactory struct{}
+
+func (f TransportFactory) GetTransport(transportType string) Transport {
+	if transportType == "truck" {
+		return Truck{}
+	} else if transportType == "ship" {
+		return Ship{}
+	}
+	return nil
+}
+
+func main() {
+	// Factory ka object banate hain
+	factory := TransportFactory{}
+
+	// Truck object create karte hain
+	truck := factory.GetTransport("truck")
+	truck.Deliver()
+
+	// Ship object create karte hain
+	ship := factory.GetTransport("ship")
+	ship.Deliver()
+}
+```
