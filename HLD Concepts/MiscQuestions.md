@@ -58,3 +58,26 @@ Agar tumne dono Java aur Golang pe kaam kiya hai, to microservice ke liye:
 
 Conclusion: Golang tab use karo jab tumhe efficient, low-latency, aur lightweight services build karni ho. Java use karo agar tumhe large-scale enterprise systems build karne hain jo ki JVM ecosystem ka poora benefit le sakte hain.
 ```
+7. Suppose we have a service that needs to handle a large number of concurrent requests, what is best approach to handle this scenario?
+```
+Agar aapko ek service hai jo ki large number of concurrent requests handle karni hai to best approach yeh hai:
+- Horizontal Scaling: Service ko horizontally scale karna hai, jisse aapko zyada resources allocate karne padenge aur aapko large number of requests handle karne ke liye zada flexibility milegi.
+- Load Balancing: Service ko load balancer ke through distribute karna hai, jisse requests ko evenly distribute kiya ja sake aur service ko overload na ho.
+- Caching: Service ko caching implement karna hai, jisse frequently accessed data cache mein store kiya ja sake aur service ko load reduce kiya ja sake.
+```
+8. What is Idempotency in APIs? And where is used?
+```
+Idempotency refers to the property of an operation where performing the same operation multiple times results in the same outcome as performing it once. In APIs, an idempotent operation can be called multiple times without changing the result beyond the initial application.
+When to Use Idempotency: 
+- Safe Repeats: Idempotency is crucial in scenarios where a client might send the same request multiple times, either due to network issues or client retries. Examples include:
+    - Payment processing: Ensures that a payment isn't processed multiple times.
+    - Resource creation: Prevents duplicate resource creation.
+
+- API Methods: Typically, HTTP methods like GET, PUT, and DELETE are idempotent, while POST is not inherently idempotent.
+    - GET: No matter how many times you fetch a resource, the result should be the same.
+    - PUT: Updating a resource should result in the same resource state, even if the request is repeated.
+    - DELETE: Deleting a resource should result in the resource being removed, and further delete attempts should have no effect.
+
+Implementation :
+Idempotency Key: Implement an idempotency key in requests, particularly in operations that might change the state (like POST). This key ensures that even if the request is retried, the server will recognize it as a duplicate and handle it accordingly.
+```

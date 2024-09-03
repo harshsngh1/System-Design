@@ -84,6 +84,34 @@ Hum is table ko vertical partitions mein divide kar sakte hain:
 - Partition 2: Employee ID, Department, Salary (columns related to job details)
 Is tarah se, jab humein sirf personal details chahiye hoti hain, toh hum Partition 1 ko access karte hain. Jab humein job details chahiye hoti hain, toh Partition 2 ko access karte hain. Isse performance better hoti hai kyunki unnecessary columns access nahi karte.
 ```
+> Ensuring Consistency:
+- Saga Pattern: Implement the saga pattern to manage distributed transactions, ensuring that either all steps in a transaction complete successfully, or none do, maintaining consistency across services.
+- Eventual Consistency: Where absolute real-time consistency isn’t critical, design for eventual consistency to maintain system responsiveness. For example, claim status updates might propagate with a slight delay.
+- Data Replication: For critical data, ensure that replicas are synchronized and that transactions are atomic and durable, even in distributed environments
+
+> Ensuring ACID Properties:
+- Use relational databases with strong transaction support (e.g., PostgreSQL) to manage concurrent transactions. Transactions will ensure that each operation is atomic, consistent, isolated, and durable.
+- Implement row-level locking or optimistic concurrency control to handle concurrent updates to the claim status, ensuring that only one update can happen at a time for a given claim
 
 ## Redis
+
+## Interview Question
+### What is Indexing in a database?
+Indexing in a database is a technique used to improve the speed of data retrieval operations. An index is a data structure that allows the database to find and access specific rows more quickly, without scanning the entire table.  
+- **How It Works:** An index is typically created on one or more columns of a table. When a query is run, the database can use the index to quickly locate the rows that match the query criteria, rather than scanning every row in the table.  
+- **Types of Indexes:**
+    - Primary Index: Automatically created when a primary key is defined. It ensures that the primary key column is unique and is often the most efficient index.
+    - Secondary Index: Created on non-primary key columns to speed up queries involving those columns.  
+- **Trade-offs:**
+    - Speed: Indexes speed up read operations but can slow down write operations (INSERT, UPDATE, DELETE) because the index needs to be updated whenever the data changes.
+    - Space: Indexes require additional storage space, which can be significant for large tables.  
+- **Usage Considerations:** Not every column should be indexed. Indexing is most beneficial for columns that are frequently used in WHERE, JOIN, ORDER BY, or GROUP BY clauses.
+- **Data Structure for storing Index:** The data structure most commonly used to store indexes in a database is the B-tree or its variant, the B+ tree.
+    - A B-tree is a self-balancing tree data structure that maintains sorted data and allows searches, sequential access, insertions, and deletions in logarithmic time. Each node in a B-tree can have multiple children, and keys are stored in an ordered fashion within the nodes. B-trees are used in databases because they keep the data sorted and allow searches, insertions, and deletions in logarithmic time.
+        - **Reason :** Efficient Disk Access: These trees are designed to minimize disk reads. Since databases often deal with large amounts of data stored on disk, the B-tree/B+ tree structures are optimized for disk-based storage. 
+    - Hash Table: Sometimes, hash indexes are used, especially when dealing with equality searches (=). Hash tables provide constant time complexity for lookups but are not efficient for range queries.
+    - Bitmap Indexes: Used in cases where the number of distinct values is small, such as for columns with boolean values or low cardinality. Bitmap indexes are more compact and can be very fast for certain types of queries.
+```
+CREATE INDEX idx_employee_name ON employees(name);
+```
 
