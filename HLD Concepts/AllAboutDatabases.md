@@ -94,6 +94,35 @@ Is tarah se, jab humein sirf personal details chahiye hoti hain, toh hum Partiti
 - Implement row-level locking or optimistic concurrency control to handle concurrent updates to the claim status, ensuring that only one update can happen at a time for a given claim
 
 ## Redis
+Redis (Remote Dictionary Server) is an open-source, in-memory data structure store that's often used for caching, message brokering, and fast data retrieval. In Redis, data is stored as key-value pairs, similar to hash maps or dictionaries. It's highly suitable for real-time applications where speed is crucial.
+- **Redis Features:**
+    - In-memory Store: All data is stored in memory, making Redis extremely fast. There are no disk I/O operations involved, so access times are in microseconds.
+    - Data Persistence: Redis offers options to persist data to disk, so even if the server restarts, your data is safe.
+    - Multiple Data Structures: Redis supports different types of data structures beyond just key-value pairs:
+        - Strings
+        - Lists
+        - Sets
+        - Maps
+        - Sorted Sets
+    - Pub/Sub Messaging: Redis supports the publish/subscribe pattern, where you can publish messages to a channel and clients can subscribe to it.
+    - Atomic Operations: All operations in Redis are atomic, meaning they either complete fully or not at all.
+    - Replication: Redis provides easy replication setups to create copies of your data on multiple servers, increasing fault tolerance.
+    - Lua Scripting: You can run custom operations directly on the Redis server using Lua scripts.
+    - High Availability (Redis Sentinel): Redis Sentinel helps manage Redis instances and provides automatic failover.
+    - Redis Cluster: Redis in cluster mode allows you to distribute your data across multiple nodes, providing a scalable solution.
+- **Redis Use Cases:**
+    - **Caching:** Redis is often used for caching in real-time applications like web apps, allowing fast retrieval of frequently accessed data (e.g., user sessions, product catalogs).
+    - **Message Queues:** Using Redis lists and the pub/sub system, you can implement asynchronous message queues.
+    - Real-time Analytics: With sorted sets, Redis can be used to create real-time leaderboards or ranking systems.
+    - Rate Limiting: Redis can be used to implement rate-limiting solutions, controlling how often a user or API can make requests in a given time window.
+    - **Session Store:** Redis is commonly used to store user sessions in web applications due to its speed and scalability.
+- **How Redis Works:**
+    - Data Storage: Redis stores data in-memory, meaning all read/write operations are extremely fast. In-memory means data resides in the system’s RAM, which is much faster than disk storage.
+    - Persistence: Redis offers persistence by periodically taking snapshots of the data and storing them on the disk, ensuring that your data is safe in case of a crash.
+        - Also redis has Append only file(AOF), where it logs every write operation contineously and when it restarts it replays the AOF to rebuild the state.
+    - Replication: You can set up a master Redis instance that replicates to multiple slave instances. This ensures redundancy. If the master fails, the data is still available on the slaves.
+
+## ElasticSearch
 
 ## Interview Question
 ### What is Indexing in a database?
