@@ -122,7 +122,6 @@ Redis (Remote Dictionary Server) is an open-source, in-memory data structure sto
         - Also redis has Append only file(AOF), where it logs every write operation contineously and when it restarts it replays the AOF to rebuild the state.
     - Replication: You can set up a master Redis instance that replicates to multiple slave instances. This ensures redundancy. If the master fails, the data is still available on the slaves.
 
-## ElasticSearch
 
 ## Interview Question
 ### What is Indexing in a database?
